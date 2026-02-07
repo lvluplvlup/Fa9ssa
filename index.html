@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>F5M Modern Panel</title>
+<style>
+body{
+  margin:0; padding:0; font-family: Arial; background:#0a0a0a; color:#0f0;
+}
+header{
+  background:#111; padding:20px; font-size:24px; text-align:center; border-bottom:2px solid #0f0;
+}
+.container{
+  display:flex; flex-wrap:wrap; justify-content:center; margin-top:20px;
+}
+.box{
+  background:#111; border:2px solid #0f0; border-radius:10px; padding:20px; margin:10px; width:320px; box-sizing:border-box;
+}
+input,select,button{
+  padding:8px 12px; margin:5px 0; border-radius:5px; border:none; font-size:14px;
+}
+input,select{
+  width:95%; background:#222; color:#0f0; border:1px solid #0f0;
+}
+button{
+  background:#0f0; color:#000; font-weight:bold; cursor:pointer; width:48%;
+  margin:2px 1%;
+  transition: 0.2s;
+}
+button:hover{background:#0c0;}
+ul{
+  list-style:none; padding:0; max-height:200px; overflow-y:auto; border:1px solid #0f0; border-radius:5px; margin-top:10px;
+}
+li{padding:5px; border-bottom:1px solid #0f0;}
+hr{border:1px solid #0f0; margin:10px 0;}
+h2{margin:5px 0; font-size:18px;}
+@media(max-width:768px){
+  .box{width:90%;}
+}
+</style>
+</head>
+<body>
+
+<header>🎛️ F5M Modern Panel</header>
+
+<div id="panel" style="display:block;">
+<div class="container">
+
+<div class="box">
+<h2>📊 إحصائيات البوتات</h2>
+<p>عدد البوتات المصنوعة: <span id="totalBots">0</span></p>
+<p>الحد الأقصى للبوتات: <span id="maxBots">100</span></p>
+<p>البوتات المدفوعة: <span id="paidBots">0</span></p>
+<p>البوتات مجانية: <span id="freeBots">0</span></p>
+</div>
+
+<div class="box">
+<h2>➕ صنع بوت</h2>
+<input type="text" id="botID" placeholder="أدخل ID البوت">
+<input type="text" id="botToken" placeholder="أدخل Token">
+<select id="botType">
+  <option value="free">مجاني</option>
+  <option value="paid">مدفوع</option>
+</select>
+<br>
+<button onclick="createBot()">✅ صنع بوت</button>
+</div>
+
+<div class="box">
+<h2>🔍 البحث في البوتات</h2>
+<input type="text" id="searchBot" placeholder="ابحث بالID أو الاسم" oninput="filterBots()">
+<ul id="botList"></ul>
+</div>
+
+<div class="box">
+<h2>⚙️ تحكم بالبوتات</h2>
+<ul id="manageList"></ul>
+</div>
+
+</div>
+</div>
+
+<script>
+let bots = [];
+const maxAllowedBots = 100;
+
+function createBot(){
+  const id = document.getElementById("botID").value.trim();
+  const token = document.getElementById("botToken").value.trim();
+  const type = document.getElementById("botType").value;
+  if(!id || !token){alert("❌ املأ جميع الحقول"); return;}
+  if(bots.length >= maxAllowedBots){alert("❌ وصلت الحد الأقصى للبوتات"); return;}
+  bots.push({id,token,name:"",bio:"",friends:[],type});
+  refreshBots();
+  alert("✅ تم إنشاء البوت");
+}
+
+function refreshBots(){
+  const botList = document.getElementById("botList");
+  const manageList = document.getElementById("manageList");
+  botList.innerHTML = "";
+  manageList.innerHTML = "";
+  let paidCount = 0;
+  let freeCount = 0;
+  bots.forEach((b,i)=>{
+    if(b.type==="paid") paidCount++; else freeCount++;
+    botList.innerHTML += `<li>${b.id} | ${b.name||"بدون اسم"} | ${b.type}</li>`;
+    manageList.innerHTML += `
+    <li>
+      ${b.id} | ${b.name||"بدون اسم"} | ${b.type}
+      <br>
+      <input placeholder="تغيير الاسم" id="name${i}">
+      <input placeholder="تغيير البايو" id="bio${i}">
+      <input placeholder="إضافة صديق (ID)" id="friend${i}">
+      <button onclick="updateBot(${i})">✏️ تحديث</button>
+      <button onclick="deleteBot(${i})">🗑️ حذف</button>
+    </li><hr>`;
+  });
+  document.getElementById("totalBots").innerText = bots.length;
+  document.getElementById("maxBots").innerText = maxAllowedBots;
+  document.getElementById("paidBots").innerText = paidCount;
+  document.getElementById("freeBots").innerText = freeCount;
+}
+
+function updateBot(i){
+  const name = document.getElementById(`name${i}`).value.trim();
+  const bio = document.getElementById(`bio${i}`).value.trim();
+  const friend = document.getElementById(`friend${i}`).value.trim();
+  if(name) bots[i].name = name;
+  if(bio) bots[i].bio = bio;
+  if(friend) bots[i].friends.push(friend);
+  refreshBots();
+  alert("✅ تم تحديث البوت");
+}
+
+function deleteBot(i){
+  if(confirm("هل أنت متأكد من حذف هذا البوت؟")){
+    bots.splice(i,1);
+    refreshBots();
+  }
+}
+
+function filterBots(){
+  const query = document.getElementById("searchBot").value.toLowerCase();
+  const botList = document.getElementById("botList");
+  botList.innerHTML = "";
+  bots.filter(b=>b.id.toLowerCase().includes(query) || (b.name && b.name.toLowerCase().includes(query)))
+      .forEach(b=>botList.innerHTML += `<li>${b.id} | ${b.name||"بدون اسم"} | ${b.type}</li>`);
+}
+</script>
+
+</body>
+  </html>
